@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistiques — Université Numérique du Gabon</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --vert:     #009A44;
+            --jaune:    #FCD116;
+            --bleu:     #003F87;
+            --noir:     #0D0F14;
+            --gris-f:   #131620;
+            --gris-c:   #1E2231;
+            --gris-m:   #2B3049;
+            --text:     #E8ECF5;
+            --text-dim: #8A93B2;
+            --border:   rgba(255,255,255,0.07);
+            --card:     #181C2A;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--noir);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            position: fixed; top: 0; left: 0;
+            width: 260px; height: 100vh;
+            background: var(--gris-f);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            z-index: 100;
+        }
+        .sidebar-logo {
+            padding: 28px 24px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+        .sidebar-logo .university-tag {
+            font-size: 10px; font-weight: 600; letter-spacing: 2px;
+            color: var(--vert); text-transform: uppercase; margin-bottom: 6px;
+        }
+        .sidebar-logo h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 17px; line-height: 1.3; color: var(--text);
+        }
+        .flag-bar { display: flex; height: 3px; margin-top: 14px; border-radius: 2px; overflow: hidden; }
+        .flag-bar span { flex: 1; }
+
+        .nav-section { padding: 20px 16px 8px; }
+        .nav-label {
+            font-size: 10px; letter-spacing: 2px; font-weight: 600;
+            color: var(--text-dim); text-transform: uppercase; margin-bottom: 8px;
+            padding: 0 8px;
+        }
+        .nav-link {
+            display: flex; align-items: center; gap: 12px;
+            padding: 11px 12px; border-radius: 10px;
+            text-decoration: none; color: var(--text-dim);
+            font-size: 14px; font-weight: 500;
+            transition: all .2s; margin-bottom: 2px;
+        }
+        .nav-link:hover { background: var(--gris-c); color: var(--text); }
+        .nav-link.active { background: rgba(0,154,68,.15); color: var(--vert); }
+        .nav-link .icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px; background: var(--gris-c);
+        }
+        .nav-link.active .icon { background: rgba(0,154,68,.2); }
+        .sidebar-footer {
+            margin-top: auto; padding: 20px 24px;
+            border-top: 1px solid var(--border);
+            font-size: 11px; color: var(--text-dim);
+        }
+
+        /* ── MAIN ── */
+        .main { margin-left: 260px; padding: 36px 40px; }
+
+        .page-header { margin-bottom: 32px; }
+        .breadcrumb { font-size: 12px; color: var(--text-dim); margin-bottom: 6px; }
+        .page-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 30px; font-weight: 800;
+        }
+        .page-header .subtitle { font-size: 14px; color: var(--text-dim); margin-top: 4px; }
+
+        /* ── KPI CARDS ── */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .kpi-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            position: relative; overflow: hidden;
+            transition: transform .2s;
+        }
+        .kpi-card:hover { transform: translateY(-2px); }
+        .kpi-card .kpi-accent {
+            position: absolute; top: 0; left: 0; right: 0; height: 3px;
+        }
+        .kpi-card .kpi-icon {
+            font-size: 28px; margin-bottom: 12px; display: block;
+        }
+        .kpi-card .kpi-label {
+            font-size: 11px; font-weight: 600; letter-spacing: 1px;
+            color: var(--text-dim); text-transform: uppercase; margin-bottom: 6px;
+        }
+        .kpi-card .kpi-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px; font-weight: 700; line-height: 1;
+        }
+        .kpi-card .kpi-sub {
+            font-size: 12px; color: var(--text-dim); margin-top: 4px;
+        }
+
+        /* ── PODIUM (meilleur / pire) ── */
+        .podium-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+            margin-bottom: 28px;
+        }
+        .podium-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex; gap: 16px; align-items: center;
+        }
+        .podium-card .podium-avatar {
+            width: 54px; height: 54px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; flex-shrink: 0;
+        }
+        .podium-card .podium-info .tag {
+            font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+            text-transform: uppercase; margin-bottom: 4px;
+        }
+        .podium-card .podium-info .name {
+            font-size: 16px; font-weight: 600; margin-bottom: 2px;
+        }
+        .podium-card .podium-info .mat {
+            font-size: 12px; color: var(--text-dim); font-family: monospace;
+        }
+        .podium-card .podium-score {
+            margin-left: auto; text-align: right;
+        }
+        .podium-card .podium-score .score-num {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px; font-weight: 800; line-height: 1;
+        }
+        .podium-card .podium-score .score-den {
+            font-size: 13px; color: var(--text-dim);
+        }
+
+        /* ── SECTION TITRE ── */
+        .section-title {
+            font-size: 16px; font-weight: 700;
+            margin-bottom: 16px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .section-title::after {
+            content: ''; flex: 1; height: 1px;
+            background: var(--border);
+        }
+
+        /* ── MENTIONS (barres horizontales) ── */
+        .mentions-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 28px;
+        }
+        .mention-row {
+            display: flex; align-items: center; gap: 16px;
+            margin-bottom: 14px;
+        }
+        .mention-row:last-child { margin-bottom: 0; }
+        .mention-name {
+            width: 120px; font-size: 13px; font-weight: 500; flex-shrink: 0;
+        }
+        .mention-bar-wrap {
+            flex: 1; height: 10px; background: var(--gris-m);
+            border-radius: 5px; overflow: hidden;
+        }
+        .mention-bar-fill {
+            height: 100%; border-radius: 5px;
+            transition: width 1s cubic-bezier(.4,0,.2,1);
+        }
+        .mention-count {
+            width: 40px; text-align: right;
+            font-size: 13px; font-weight: 600; flex-shrink: 0;
+        }
+        .mention-pct {
+            width: 48px; text-align: right;
+            font-size: 12px; color: var(--text-dim); flex-shrink: 0;
+        }
+
+        /* ── TABLEAU FILIÈRES ── */
+        .table-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .table-card-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            font-size: 15px; font-weight: 600;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        thead th {
+            padding: 11px 16px;
+            font-size: 11px; font-weight: 600; letter-spacing: 1px;
+            text-transform: uppercase; color: var(--text-dim);
+            background: var(--gris-f);
+            border-bottom: 1px solid var(--border); text-align: left;
+        }
+        tbody tr { border-bottom: 1px solid var(--border); transition: background .15s; }
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: rgba(255,255,255,.03); }
+        td { padding: 13px 16px; font-size: 14px; }
+
+        .filiere-badge {
+            display: inline-block; padding: 3px 10px; border-radius: 6px;
+            font-size: 11px; font-weight: 600;
+            background: rgba(0,63,135,.25); color: #6EB0FF;
+        }
+        .note-val {
+            font-weight: 700; font-size: 15px;
+        }
+        .mini-bar-wrap {
+            display: flex; align-items: center; gap: 8px;
+        }
+        .mini-bar {
+            width: 60px; height: 5px; background: var(--gris-m); border-radius: 3px; overflow: hidden;
+        }
+        .mini-bar-fill { height: 100%; border-radius: 3px; background: var(--vert); }
+
+        /* ── TAUX RÉUSSITE ── */
+        .reussite-row {
+            display: flex; align-items: center; gap: 20px;
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 16px; padding: 24px;
+            margin-bottom: 28px;
+        }
+        .reussite-num {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px; font-weight: 800; color: var(--vert);
+            white-space: nowrap; line-height: 1;
+        }
+        .reussite-info { flex: 1; }
+        .reussite-info h4 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+        .reussite-info p { font-size: 13px; color: var(--text-dim); }
+        .reussite-bar-wrap {
+            flex: 2; height: 12px; background: var(--gris-m); border-radius: 6px; overflow: hidden;
+        }
+        .reussite-bar-fill {
+            height: 100%; border-radius: 6px; background: var(--vert);
+            transition: width 1.2s cubic-bezier(.4,0,.2,1);
+        }
+
+        /* ── FILIÈRE CELL ── */
+        .filiere-cell { display: flex; flex-direction: column; gap: 4px; }
+        .filiere-label { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.3; }
+        .filiere-meta  { display: flex; gap: 6px; flex-wrap: wrap; }
+        .sem-badge {
+            display: inline-block; padding: 2px 8px; border-radius: 5px;
+            font-size: 10px; font-weight: 700; letter-spacing: .5px;
+            background: rgba(252,209,22,.12); color: var(--jaune);
+        }
+        .annee-badge {
+            display: inline-block; padding: 2px 8px; border-radius: 5px;
+            font-size: 10px; font-weight: 600;
+            background: rgba(255,255,255,.06); color: var(--text-dim);
+        }
+
+        /* ── SECTION SEMESTRE × ANNÉE ── */
+        .sem-annee-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .sem-annee-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .sem-annee-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .sem-annee-header .s-badge {
+            padding: 4px 12px; border-radius: 20px;
+            font-size: 12px; font-weight: 700;
+            background: rgba(0,154,68,.15); color: var(--vert);
+        }
+        .sem-annee-header .a-badge {
+            padding: 4px 12px; border-radius: 20px;
+            font-size: 12px; font-weight: 600;
+            background: rgba(255,255,255,.06); color: var(--text-dim);
+        }
+        .sem-annee-header .effectif {
+            margin-left: auto; font-size: 12px; color: var(--text-dim);
+        }
+        .sem-annee-body { padding: 16px 20px; }
+        .sa-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 9px 0; border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+        .sa-row:last-child { border-bottom: none; }
+        .sa-row .sa-label { color: var(--text-dim); font-size: 12px; }
+        .sa-row .sa-val   { font-weight: 700; font-size: 15px; }
+        .sa-row .sa-who   { font-size: 11px; color: var(--text-dim); margin-top:1px; }
+        .sa-row-group     { display: flex; flex-direction: column; align-items: flex-end; }
+        .taux-inline {
+            display: flex; align-items: center; gap: 8px; flex: 1; justify-content: flex-end;
+        }
+        .taux-bar-sm {
+            width: 70px; height: 5px; background: var(--gris-m);
+            border-radius: 3px; overflow: hidden;
+        }
+        .taux-bar-sm-fill { height: 100%; border-radius: 3px; background: var(--vert); }
+
+        /* ── EMPTY ── */
+        .empty-state {
+            text-align: center; padding: 80px 20px;
+            color: var(--text-dim);
+        }
+        .empty-icon { font-size: 60px; opacity: .3; margin-bottom: 16px; }
+
+        @media (max-width: 900px) {
+            .sidebar { transform: translateX(-100%); }
+            .main { margin-left: 0; padding: 20px; }
+            .podium-grid, .kpi-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <div class="university-tag">Université Numérique</div>
+        <h1>du Gabon</h1>
+        <div class="flag-bar">
+            <span style="background:#009A44"></span>
+            <span style="background:#FCD116"></span>
+            <span style="background:#003F87"></span>
+        </div>
+    </div>
+    <div class="nav-section">
+        <div class="nav-label">Navigation</div>
+        <a href="{% url 'student_data_app:index' %}" class="nav-link">
+            <span class="icon">👥</span> Étudiants
+        </a>
+        <a href="{% url 'student_data_app:statistiques' %}" class="nav-link active">
+            <span class="icon">📊</span> Statistiques
+        </a>
+    </div>
+    <div class="sidebar-footer">
+        © {% now "Y" %} Université Numérique du Gabon<br>
+        Système de gestion académique
+    </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+    <div class="page-header">
+        <div class="breadcrumb">Accueil › Statistiques</div>
+        <h2>Tableau de Bord Académique</h2>
+        <p class="subtitle">Vue d'ensemble des résultats — Année universitaire 2024–2025</p>
+    </div>
+
+    {% if no_data %}
+    <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <p style="font-size:18px; font-weight:600; margin-bottom:8px;">Aucune donnée disponible</p>
+        <p>Ajoutez des étudiants pour voir apparaître les statistiques.</p>
+    </div>
+
+    {% else %}
+
+    <!-- ── KPI CARDS ── -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-accent" style="background: linear-gradient(90deg, #009A44, #00C857);"></div>
+            <span class="kpi-icon">📈</span>
+            <div class="kpi-label">Moyenne Générale</div>
+            <div class="kpi-value" style="color:#009A44;">{{ stats.moyenne }}</div>
+            <div class="kpi-sub">sur 20 points</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-accent" style="background: linear-gradient(90deg, #FCD116, #FFE55C);"></div>
+            <span class="kpi-icon">🏆</span>
+            <div class="kpi-label">Meilleure Note</div>
+            <div class="kpi-value" style="color:#FCD116;">{{ stats.meilleure }}</div>
+            <div class="kpi-sub">note maximale</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-accent" style="background: linear-gradient(90deg, #E74C3C, #FF6B5E);"></div>
+            <span class="kpi-icon">📉</span>
+            <div class="kpi-label">Note Minimale</div>
+            <div class="kpi-value" style="color:#E74C3C;">{{ stats.pire }}</div>
+            <div class="kpi-sub">note la plus basse</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-accent" style="background: linear-gradient(90deg, #003F87, #3498DB);"></div>
+            <span class="kpi-icon">🎓</span>
+            <div class="kpi-label">Total Étudiants</div>
+            <div class="kpi-value" style="color:#6EB0FF;">{{ stats.total }}</div>
+            <div class="kpi-sub">inscrits</div>
+        </div>
+    </div>
+
+    <!-- ── TAUX DE RÉUSSITE ── -->
+    <div class="reussite-row">
+        <div class="reussite-num">{{ taux_reussite }}%</div>
+        <div class="reussite-info">
+            <h4>Taux de Réussite</h4>
+            <p>Proportion d'étudiants ayant obtenu une note supérieure ou égale à 10/20</p>
+        </div>
+        <div class="reussite-bar-wrap">
+            <div class="reussite-bar-fill" style="width: {{ taux_reussite }}%;"></div>
+        </div>
+    </div>
+
+    <!-- ── PODIUM ── -->
+    {% if meilleur or pire_etudiant %}
+    <div class="section-title">Palmarès</div>
+    <div class="podium-grid">
+        {% if meilleur %}
+        <div class="podium-card" style="border-color: rgba(252,209,22,.25);">
+            <div class="podium-avatar" style="background: rgba(252,209,22,.15); font-size:24px;">🥇</div>
+            <div class="podium-info">
+                <div class="tag" style="color:#FCD116;">Meilleur Résultat</div>
+                <div class="name">{{ meilleur.nom }} {{ meilleur.prenom }}</div>
+                <div class="mat">{{ meilleur.matricule }} · {{ meilleur.get_filiere_display }}</div>
+            </div>
+            <div class="podium-score">
+                <div class="score-num" style="color:#FCD116;">{{ meilleur.note_finale }}</div>
+                <div class="score-den">/20</div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if pire_etudiant %}
+        <div class="podium-card" style="border-color: rgba(231,76,60,.2);">
+            <div class="podium-avatar" style="background: rgba(231,76,60,.12); font-size:24px;">⚠️</div>
+            <div class="podium-info">
+                <div class="tag" style="color:#E74C3C;">Note la plus basse</div>
+                <div class="name">{{ pire_etudiant.nom }} {{ pire_etudiant.prenom }}</div>
+                <div class="mat">{{ pire_etudiant.matricule }} · {{ pire_etudiant.get_filiere_display }}</div>
+            </div>
+            <div class="podium-score">
+                <div class="score-num" style="color:#E74C3C;">{{ pire_etudiant.note_finale }}</div>
+                <div class="score-den">/20</div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- ── RÉPARTITION DES MENTIONS ── -->
+    <div class="section-title">Répartition par Mention</div>
+    <div class="mentions-card" style="margin-bottom:28px;">
+        {% for m in mentions %}
+        <div class="mention-row">
+            <span class="mention-name">{{ m.label }}</span>
+            <div class="mention-bar-wrap">
+                <div class="mention-bar-fill" style="width:{{ m.pct }}%; background:{{ m.color }};"></div>
+            </div>
+            <span class="mention-count" style="color:{{ m.color }};">{{ m.count }}</span>
+            <span class="mention-pct">{{ m.pct }}%</span>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ── STATS PAR FILIÈRE ── -->
+    {% if stats_filieres %}
+    <div class="section-title">Résultats par Filière</div>
+    <div class="table-card">
+        <div class="table-card-header">Comparatif des filières</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Filière · Semestre · Année</th>
+                    <th>Étudiants</th>
+                    <th>Moyenne</th>
+                    <th>Meilleure Note</th>
+                    <th>Note Mini</th>
+                    <th>Taux réussite</th>
+                    <th>Performance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sf in stats_filieres %}
+                <tr>
+                    <td>
+                        <div class="filiere-cell">
+                            <span class="filiere-label">{{ sf.label }}</span>
+                            <div class="filiere-meta">
+                                <span class="sem-badge">S{{ sf.semestre }}</span>
+                                <span class="annee-badge">{{ sf.annee_academique }}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ sf.total }}</td>
+                    <td>
+                        <span class="note-val" style="
+                            color: {% if sf.moyenne >= 14 %}#2ECC71
+                                   {% elif sf.moyenne >= 12 %}#3498DB
+                                   {% elif sf.moyenne >= 10 %}#F39C12
+                                   {% else %}#E74C3C{% endif %};">
+                            {{ sf.moyenne }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="sa-row-group">
+                            <span style="color:#FCD116; font-weight:700;">{{ sf.meilleure }}</span>
+                            {% if sf.meilleur %}
+                            <span style="font-size:11px; color:var(--text-dim);">
+                                {{ sf.meilleur.nom }} {{ sf.meilleur.prenom }}
+                            </span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="sa-row-group">
+                            <span style="color:#E74C3C; font-weight:700;">{{ sf.pire }}</span>
+                            {% if sf.moins_bon %}
+                            <span style="font-size:11px; color:var(--text-dim);">
+                                {{ sf.moins_bon.nom }} {{ sf.moins_bon.prenom }}
+                            </span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <span style="font-weight:700; color:{% if sf.taux_reussite >= 70 %}#2ECC71{% elif sf.taux_reussite >= 50 %}#F39C12{% else %}#E74C3C{% endif %};">
+                            {{ sf.taux_reussite }}%
+                        </span>
+                    </td>
+                    <td>
+                        <div class="mini-bar-wrap">
+                            <div class="mini-bar">
+                                <div class="mini-bar-fill" style="
+                                    width: {% widthratio sf.moyenne 20 100 %}%;
+                                    background: {% if sf.moyenne >= 14 %}#2ECC71
+                                               {% elif sf.moyenne >= 12 %}#3498DB
+                                               {% elif sf.moyenne >= 10 %}#F39C12
+                                               {% else %}#E74C3C{% endif %};"></div>
+                            </div>
+                            <span style="font-size:12px; color:var(--text-dim);">{% widthratio sf.moyenne 20 100 %}%</span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- ── STATS PAR SEMESTRE ET ANNÉE ACADÉMIQUE ── -->
+    {% if stats_semestres %}
+    <div class="section-title" style="margin-top:32px;">Analyse par Semestre &amp; Année académique</div>
+    <div class="sem-annee-grid">
+        {% for ss in stats_semestres %}
+        <div class="sem-annee-card">
+            <div class="sem-annee-header">
+                <span class="s-badge">Semestre {{ ss.semestre }}</span>
+                <span class="a-badge">{{ ss.annee_academique }}</span>
+                <span class="effectif">{{ ss.total }} étudiant{{ ss.total|pluralize }}</span>
+            </div>
+            <div class="sem-annee-body">
+
+                <!-- Meilleure moyenne -->
+                <div class="sa-row">
+                    <span class="sa-label">🏆 Meilleure moyenne</span>
+                    <div class="sa-row-group">
+                        <span class="sa-val" style="color:#FCD116;">{{ ss.meilleure_note }} /20</span>
+                        {% if ss.meilleur_etudiant %}
+                        <span class="sa-who">{{ ss.meilleur_etudiant.nom }} {{ ss.meilleur_etudiant.prenom }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Pire moyenne -->
+                <div class="sa-row">
+                    <span class="sa-label">📉 Note la plus basse</span>
+                    <div class="sa-row-group">
+                        <span class="sa-val" style="color:#E74C3C;">{{ ss.pire_note }} /20</span>
+                        {% if ss.pire_etudiant %}
+                        <span class="sa-who">{{ ss.pire_etudiant.nom }} {{ ss.pire_etudiant.prenom }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Moyenne générale -->
+                <div class="sa-row">
+                    <span class="sa-label">📈 Moyenne générale</span>
+                    <span class="sa-val" style="
+                        color: {% if ss.moyenne >= 14 %}#2ECC71
+                               {% elif ss.moyenne >= 12 %}#3498DB
+                               {% elif ss.moyenne >= 10 %}#F39C12
+                               {% else %}#E74C3C{% endif %};">
+                        {{ ss.moyenne }} /20
+                    </span>
+                </div>
+
+                <!-- Taux de réussite -->
+                <div class="sa-row">
+                    <span class="sa-label">✅ Taux de réussite</span>
+                    <div class="taux-inline">
+                        <div class="taux-bar-sm">
+                            <div class="taux-bar-sm-fill" style="
+                                width:{{ ss.taux_reussite }}%;
+                                background:{% if ss.taux_reussite >= 70 %}#2ECC71{% elif ss.taux_reussite >= 50 %}#F39C12{% else %}#E74C3C{% endif %};">
+                            </div>
+                        </div>
+                        <span class="sa-val" style="
+                            color:{% if ss.taux_reussite >= 70 %}#2ECC71{% elif ss.taux_reussite >= 50 %}#F39C12{% else %}#E74C3C{% endif %};">
+                            {{ ss.taux_reussite }}%
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Validés / Total -->
+                <div class="sa-row">
+                    <span class="sa-label">Semestres validés</span>
+                    <span style="font-size:13px; color:var(--text-dim);">
+                        <strong style="color:var(--text);">{{ ss.nb_valides }}</strong> / {{ ss.total }}
+                    </span>
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% endif %}
+</main>
+
+</body>
+</html>

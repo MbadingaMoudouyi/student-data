@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Confirmer la suppression — UNG</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--vert:#009A44;--noir:#0D0F14;--gris-f:#131620;--gris-c:#1E2231;
+  --text:#E8ECF5;--text-dim:#8A93B2;--border:rgba(255,255,255,0.07);
+  --card:#181C2A;--red:#E74C3C}
+body{font-family:'DM Sans',sans-serif;background:var(--noir);color:var(--text);
+  min-height:100vh;display:flex;align-items:center;justify-content:center}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;
+  padding:40px;max-width:480px;width:100%;text-align:center}
+.card .icon{font-size:48px;margin-bottom:16px}
+.card h2{font-family:'Playfair Display',serif;font-size:22px;margin-bottom:10px}
+.card p{font-size:14px;color:var(--text-dim);line-height:1.6;margin-bottom:8px}
+.card .import-name{font-size:15px;font-weight:600;color:var(--red);margin-bottom:4px}
+.card .import-meta{font-size:12px;color:var(--text-dim);margin-bottom:24px}
+.btn-row{display:flex;gap:12px;justify-content:center}
+.btn{padding:11px 24px;border-radius:10px;font-family:'DM Sans',sans-serif;
+  font-size:14px;font-weight:600;cursor:pointer;border:none;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn-cancel{background:var(--gris-c);color:var(--text-dim)}
+.btn-cancel:hover{background:var(--gris-f);color:var(--text)}
+.btn-confirm{background:var(--red);color:#fff}
+.btn-confirm:hover{opacity:.88}
+.warning{background:rgba(231,76,60,.08);border:1px solid rgba(231,76,60,.2);
+  border-radius:10px;padding:12px 16px;font-size:13px;color:#E07070;
+  margin-bottom:20px;text-align:left}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon">🗑️</div>
+  <h2>Supprimer cet import ?</h2>
+  <p>Vous êtes sur le point de supprimer définitivement :</p>
+  <div class="import-name">{{ import_obj }}</div>
+  <div class="import-meta">
+    Importé le {{ import_obj.date_import|date:"d/m/Y à H:i" }} ·
+    {{ import_obj.nb_etudiants }} étudiant{{ import_obj.nb_etudiants|pluralize }}
+  </div>
+  <div class="warning">
+    ⚠️ Cette action supprimera <strong>toutes les données associées</strong>
+    (étudiants, notes par UE, notes par matière). Cette opération est irréversible.
+  </div>
+  <div class="btn-row">
+    <a href="{% url 'student_data_app:import_csv' %}" class="btn btn-cancel">← Annuler</a>
+    <form method="post" style="display:inline">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-confirm">🗑 Supprimer définitivement</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>

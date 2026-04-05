@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Étudiants — Université Numérique du Gabon</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* ── RESET & VARIABLES ── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --vert:     #009A44;
+            --jaune:    #FCD116;
+            --bleu:     #003F87;
+            --noir:     #0D0F14;
+            --gris-f:   #131620;
+            --gris-c:   #1E2231;
+            --gris-m:   #2B3049;
+            --text:     #E8ECF5;
+            --text-dim: #8A93B2;
+            --border:   rgba(255,255,255,0.07);
+            --card:     #181C2A;
+            --shadow:   0 8px 32px rgba(0,0,0,0.45);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--noir);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ── BARRE LATÉRALE ── */
+        .sidebar {
+            position: fixed; top: 0; left: 0;
+            width: 260px; height: 100vh;
+            background: var(--gris-f);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            z-index: 100; padding: 0;
+        }
+
+        .sidebar-logo {
+            padding: 28px 24px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+        .sidebar-logo .university-tag {
+            font-size: 10px; font-weight: 600; letter-spacing: 2px;
+            color: var(--vert); text-transform: uppercase; margin-bottom: 6px;
+        }
+        .sidebar-logo h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 17px; line-height: 1.3; color: var(--text);
+        }
+        .sidebar-logo .flag-bar {
+            display: flex; height: 3px; margin-top: 14px; border-radius: 2px; overflow: hidden;
+        }
+        .sidebar-logo .flag-bar span {
+            flex: 1;
+        }
+
+        .nav-section { padding: 20px 16px 8px; }
+        .nav-label {
+            font-size: 10px; letter-spacing: 2px; font-weight: 600;
+            color: var(--text-dim); text-transform: uppercase; margin-bottom: 8px;
+            padding: 0 8px;
+        }
+        .nav-link {
+            display: flex; align-items: center; gap: 12px;
+            padding: 11px 12px; border-radius: 10px;
+            text-decoration: none; color: var(--text-dim);
+            font-size: 14px; font-weight: 500;
+            transition: all .2s; margin-bottom: 2px;
+        }
+        .nav-link:hover { background: var(--gris-c); color: var(--text); }
+        .nav-link.active { background: rgba(0,154,68,.15); color: var(--vert); }
+        .nav-link .icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px; background: var(--gris-c);
+        }
+        .nav-link.active .icon { background: rgba(0,154,68,.2); }
+
+        .sidebar-footer {
+            margin-top: auto; padding: 20px 24px;
+            border-top: 1px solid var(--border);
+            font-size: 11px; color: var(--text-dim);
+        }
+
+        /* ── CONTENU PRINCIPAL ── */
+        .main {
+            margin-left: 260px;
+            min-height: 100vh;
+            padding: 36px 40px;
+        }
+
+        /* ── EN-TÊTE ── */
+        .page-header {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            margin-bottom: 32px;
+        }
+        .page-title-group .breadcrumb {
+            font-size: 12px; color: var(--text-dim); margin-bottom: 6px;
+            letter-spacing: .5px;
+        }
+        .page-title-group h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 30px; font-weight: 800; color: var(--text);
+        }
+        .page-title-group .subtitle {
+            font-size: 14px; color: var(--text-dim); margin-top: 4px;
+        }
+        .total-badge {
+            background: rgba(0,154,68,.15);
+            border: 1px solid rgba(0,154,68,.3);
+            color: var(--vert);
+            padding: 8px 18px; border-radius: 20px;
+            font-size: 13px; font-weight: 600;
+        }
+
+        /* ── BARRE DE FILTRES ── */
+        .filter-bar {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;
+        }
+        .filter-group { display: flex; flex-direction: column; gap: 6px; }
+        .filter-group label { font-size: 11px; font-weight: 600; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; }
+
+        .input-search {
+            position: relative; flex: 1; min-width: 240px;
+        }
+        .input-search input {
+            width: 100%;
+            background: var(--gris-m);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 14px 10px 40px;
+            color: var(--text); font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: border-color .2s;
+        }
+        .input-search input:focus { border-color: var(--vert); }
+        .input-search .search-icon {
+            position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+            color: var(--text-dim); font-size: 15px; pointer-events: none;
+        }
+
+        select, .btn-filter {
+            background: var(--gris-m);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            color: var(--text); font-family: 'DM Sans', sans-serif;
+            font-size: 14px; cursor: pointer; outline: none;
+            transition: border-color .2s;
+        }
+        select:focus { border-color: var(--vert); }
+
+        .btn-filter {
+            background: var(--vert); border: none;
+            color: #fff; font-weight: 600; padding: 10px 22px;
+            cursor: pointer; transition: opacity .2s;
+        }
+        .btn-filter:hover { opacity: .85; }
+
+        .btn-reset {
+            background: transparent; border: 1px solid var(--border);
+            border-radius: 10px; padding: 10px 18px;
+            color: var(--text-dim); font-family: 'DM Sans', sans-serif;
+            font-size: 14px; cursor: pointer; text-decoration: none;
+            transition: all .2s;
+        }
+        .btn-reset:hover { border-color: var(--text-dim); color: var(--text); }
+
+        /* ── TABLEAU ── */
+        .table-wrapper {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .table-header-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+        .table-header-row h3 { font-size: 15px; font-weight: 600; }
+        .records-info { font-size: 13px; color: var(--text-dim); }
+
+        table {
+            width: 100%; border-collapse: collapse;
+        }
+        thead th {
+            padding: 12px 16px;
+            font-size: 11px; font-weight: 600; letter-spacing: 1px;
+            text-transform: uppercase; color: var(--text-dim);
+            background: var(--gris-f);
+            border-bottom: 1px solid var(--border);
+            text-align: left; white-space: nowrap;
+        }
+        thead th a {
+            color: inherit; text-decoration: none;
+            display: flex; align-items: center; gap: 4px;
+        }
+        thead th a:hover { color: var(--text); }
+        thead th .sort-arrow { font-size: 9px; opacity: .5; }
+        thead th .sort-arrow.active { opacity: 1; color: var(--vert); }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background .15s;
+        }
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: rgba(255,255,255,.03); }
+
+        td {
+            padding: 14px 16px;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        .student-name { font-weight: 600; color: var(--text); }
+        .student-mat {
+            font-size: 12px; color: var(--text-dim);
+            font-family: monospace; letter-spacing: .5px;
+        }
+
+        .filiere-badge {
+            display: inline-block;
+            padding: 3px 10px; border-radius: 6px;
+            font-size: 11px; font-weight: 600; letter-spacing: .5px;
+            background: rgba(0,63,135,.25); color: #6EB0FF;
+        }
+
+        .niveau-badge {
+            display: inline-block;
+            padding: 3px 10px; border-radius: 6px;
+            font-size: 11px; font-weight: 600;
+            background: rgba(252,209,22,.1); color: #FCD116;
+        }
+
+        .note-cell { font-weight: 700; font-size: 15px; }
+
+        .mention-pill {
+            display: inline-block;
+            padding: 4px 12px; border-radius: 20px;
+            font-size: 11px; font-weight: 600;
+        }
+        .mention-tres-bien  { background: rgba(46,204,113,.15); color: #2ECC71; }
+        .mention-bien       { background: rgba(52,152,219,.15); color: #3498DB; }
+        .mention-assez-bien { background: rgba(243,156,18,.15); color: #F39C12; }
+        .mention-passable   { background: rgba(230,126,34,.15); color: #E67E22; }
+        .mention-insuffisant{ background: rgba(231,76,60,.15);  color: #E74C3C; }
+
+        .empty-state {
+            text-align: center; padding: 60px 20px;
+            color: var(--text-dim);
+        }
+        .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: .4; }
+        .empty-state p { font-size: 15px; }
+
+        /* ── NOTE BAR ── */
+        .note-bar-wrap { display: flex; align-items: center; gap: 10px; }
+        .note-bar {
+            width: 72px; height: 5px; background: var(--gris-m); border-radius: 3px; overflow: hidden;
+        }
+        .note-bar-fill { height: 100%; border-radius: 3px; }
+
+        /* ── BOUTON IMPORT (sidebar) ── */
+        .nav-import {
+            display: flex; align-items: center; gap: 12px;
+            margin: 12px 16px 0;
+            padding: 12px 14px; border-radius: 10px;
+            background: var(--vert); color: #fff;
+            text-decoration: none; font-size: 14px; font-weight: 600;
+            transition: opacity .2s; cursor: pointer;
+        }
+        .nav-import:hover { opacity: .88; }
+        .nav-import .icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px; background: rgba(255,255,255,.15);
+        }
+
+        /* ── BOUTON IMPORT (page header) ── */
+        .btn-import {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 10px 20px; border-radius: 10px;
+            background: var(--vert); color: #fff;
+            text-decoration: none; font-size: 14px; font-weight: 600;
+            border: none; cursor: pointer; transition: opacity .2s;
+            white-space: nowrap; flex-shrink: 0;
+        }
+        .btn-import:hover { opacity: .88; }
+        .btn-import .btn-icon { font-size: 16px; }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 900px) {
+            .sidebar { transform: translateX(-100%); }
+            .main { margin-left: 0; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <div class="university-tag">Université Numérique</div>
+        <h1>du Gabon</h1>
+        <div class="flag-bar">
+            <span style="background:#009A44"></span>
+            <span style="background:#FCD116"></span>
+            <span style="background:#003F87"></span>
+        </div>
+    </div>
+
+    <div class="nav-section">
+        <div class="nav-label">Navigation</div>
+        <a href="{% url 'student_data_app:index' %}" class="nav-link active">
+            <span class="icon">👥</span> Étudiants
+        </a>
+        <a href="{% url 'student_data_app:statistiques' %}" class="nav-link">
+            <span class="icon">📊</span> Statistiques
+        </a>
+    </div>
+
+    <a href="{% url 'student_data_app:import_csv' %}" class="nav-import">
+        <span class="icon">📤</span> Importer des résultats
+    </a>
+
+    <div class="sidebar-footer">
+        © {% now "Y" %} Université Numérique du Gabon<br>
+        Système de gestion académique
+    </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+    <!-- En-tête -->
+    <div class="page-header">
+        <div class="page-title-group">
+            <div class="breadcrumb">Accueil › Étudiants</div>
+            <h2>Liste des Étudiants</h2>
+            <p class="subtitle">Résultats académiques — Année universitaire 2024–2025</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <a href="{% url 'student_data_app:import_csv' %}" class="btn-import">
+                <span class="btn-icon">📤</span> Importer un CSV
+            </a>
+            <span class="total-badge">{{ total }} étudiant{{ total|pluralize }}</span>
+        </div>
+    </div>
+
+    <!-- Barre de filtres -->
+    <form method="get" action="">
+        <div class="filter-bar">
+            <div class="filter-group" style="flex:1; min-width:220px;">
+                <label>Recherche</label>
+                <div class="input-search">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" name="q" value="{{ q }}" placeholder="Nom, prénom, matricule…">
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label>Filière</label>
+                <select name="filiere">
+                    <option value="">Toutes les filières</option>
+                    {% for code, label in filieres %}
+                        <option value="{{ code }}" {% if filiere_filter == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Niveau</label>
+                <select name="niveau">
+                    <option value="">Tous les niveaux</option>
+                    {% for n, label in niveaux %}
+                        <option value="{{ n }}" {% if niveau_filter == n|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn-filter">Filtrer</button>
+            </div>
+
+            {% if q or filiere_filter or niveau_filter %}
+            <div class="filter-group">
+                <label>&nbsp;</label>
+                <a href="{% url 'student_data_app:index' %}" class="btn-reset">✕ Réinitialiser</a>
+            </div>
+            {% endif %}
+        </div>
+    </form>
+
+    <!-- Tableau -->
+    <div class="table-wrapper">
+        <div class="table-header-row">
+            <h3>Résultats</h3>
+            <span class="records-info">{{ total }} enregistrement{{ total|pluralize }}</span>
+        </div>
+
+        {% if etudiants %}
+        <table>
+            <thead>
+                <tr>
+                    <th>
+                        <a href="?q={{ q }}&filiere={{ filiere_filter }}&niveau={{ niveau_filter }}&sort=matricule&order={% if sort == 'matricule' and order == 'asc' %}desc{% else %}asc{% endif %}">
+                            Matricule
+                            <span class="sort-arrow {% if sort == 'matricule' %}active{% endif %}">
+                                {% if sort == 'matricule' and order == 'asc' %}▲{% else %}▼{% endif %}
+                            </span>
+                        </a>
+                    </th>
+                    <th>
+                        <a href="?q={{ q }}&filiere={{ filiere_filter }}&niveau={{ niveau_filter }}&sort=nom&order={% if sort == 'nom' and order == 'asc' %}desc{% else %}asc{% endif %}">
+                            Étudiant
+                            <span class="sort-arrow {% if sort == 'nom' %}active{% endif %}">
+                                {% if sort == 'nom' and order == 'asc' %}▲{% else %}▼{% endif %}
+                            </span>
+                        </a>
+                    </th>
+                    <th>Filière</th>
+                    <th>Niveau</th>
+                    <th>
+                        <a href="?q={{ q }}&filiere={{ filiere_filter }}&niveau={{ niveau_filter }}&sort=note_finale&order={% if sort == 'note_finale' and order == 'asc' %}desc{% else %}asc{% endif %}">
+                            Note /20
+                            <span class="sort-arrow {% if sort == 'note_finale' %}active{% endif %}">
+                                {% if sort == 'note_finale' and order == 'asc' %}▲{% else %}▼{% endif %}
+                            </span>
+                        </a>
+                    </th>
+                    <th>Mention</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for etudiant in etudiants %}
+                {% with mention=etudiant.mention %}
+                <tr>
+                    <td><span class="student-mat">{{ etudiant.matricule }}</span></td>
+                    <td>
+                        <span class="student-name">{{ etudiant.nom }} {{ etudiant.prenom }}</span>
+                    </td>
+                    <td><span class="filiere-badge">{{ etudiant.get_filiere_display }}</span></td>
+                    <td><span class="niveau-badge">{{ etudiant.get_niveau_display }}</span></td>
+                    <td>
+                        {% with pct=etudiant.note_finale|floatformat:0 %}
+                        <div class="note-bar-wrap">
+                            <span class="note-cell" style="
+                                color: {% if etudiant.note_finale >= 16 %}#2ECC71
+                                       {% elif etudiant.note_finale >= 14 %}#3498DB
+                                       {% elif etudiant.note_finale >= 12 %}#F39C12
+                                       {% elif etudiant.note_finale >= 10 %}#E67E22
+                                       {% else %}#E74C3C{% endif %};">
+                                {{ etudiant.note_finale }}
+                            </span>
+                            <div class="note-bar">
+                                <div class="note-bar-fill" style="
+                                    width: {% widthratio etudiant.note_finale 20 100 %}%;
+                                    background: {% if etudiant.note_finale >= 16 %}#2ECC71
+                                               {% elif etudiant.note_finale >= 14 %}#3498DB
+                                               {% elif etudiant.note_finale >= 12 %}#F39C12
+                                               {% elif etudiant.note_finale >= 10 %}#E67E22
+                                               {% else %}#E74C3C{% endif %};"></div>
+                            </div>
+                        </div>
+                        {% endwith %}
+                    </td>
+                    <td>
+                        <span class="mention-pill mention-{{ mention.1 }}">{{ mention.0 }}</span>
+                    </td>
+                </tr>
+                {% endwith %}
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🎓</div>
+            <p>Aucun étudiant trouvé{% if q %} pour « <strong>{{ q }}</strong> »{% endif %}.</p>
+        </div>
+        {% endif %}
+    </div>
+
+</main>
+
+</body>
+</html>

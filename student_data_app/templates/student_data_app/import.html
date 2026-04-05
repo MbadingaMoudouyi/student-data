@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Importer des résultats — UNG</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --vert:#009A44;--jaune:#FCD116;--bleu:#003F87;
+  --noir:#0D0F14;--gris-f:#131620;--gris-c:#1E2231;--gris-m:#2B3049;
+  --text:#E8ECF5;--text-dim:#8A93B2;--border:rgba(255,255,255,0.07);
+  --card:#181C2A;--red:#E74C3C;--orange:#E67E22;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--noir);color:var(--text);min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar{position:fixed;top:0;left:0;width:260px;height:100vh;background:var(--gris-f);
+  border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100}
+.sidebar-logo{padding:28px 24px 24px;border-bottom:1px solid var(--border)}
+.univ-tag{font-size:10px;font-weight:600;letter-spacing:2px;color:var(--vert);
+  text-transform:uppercase;margin-bottom:6px}
+.sidebar-logo h1{font-family:'Playfair Display',serif;font-size:17px;line-height:1.3}
+.flag-bar{display:flex;height:3px;margin-top:14px;border-radius:2px;overflow:hidden}
+.flag-bar span{flex:1}
+.nav-section{padding:20px 16px 8px}
+.nav-label{font-size:10px;letter-spacing:2px;font-weight:600;color:var(--text-dim);
+  text-transform:uppercase;margin-bottom:8px;padding:0 8px}
+.nav-link{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;
+  text-decoration:none;color:var(--text-dim);font-size:14px;font-weight:500;
+  transition:all .2s;margin-bottom:2px}
+.nav-link:hover{background:var(--gris-c);color:var(--text)}
+.nav-link.active{background:rgba(0,154,68,.15);color:var(--vert)}
+.nav-link .icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;font-size:15px;background:var(--gris-c)}
+.nav-link.active .icon{background:rgba(0,154,68,.2)}
+.sidebar-footer{margin-top:auto;padding:20px 24px;border-top:1px solid var(--border);
+  font-size:11px;color:var(--text-dim)}
+
+/* ── MAIN ── */
+.main{margin-left:260px;padding:36px 40px;max-width:1100px}
+.breadcrumb{font-size:12px;color:var(--text-dim);margin-bottom:6px}
+.page-title{font-family:'Playfair Display',serif;font-size:30px;font-weight:800}
+.page-sub{font-size:14px;color:var(--text-dim);margin-top:4px;margin-bottom:32px}
+
+/* ── MESSAGES ── */
+.msg{padding:12px 18px;border-radius:10px;font-size:14px;margin-bottom:20px;
+  display:flex;align-items:flex-start;gap:10px}
+.msg-error{background:rgba(231,76,60,.1);border:1px solid rgba(231,76,60,.3);color:#E74C3C}
+.msg-success{background:rgba(0,154,68,.1);border:1px solid rgba(0,154,68,.3);color:var(--vert)}
+.msg-warning{background:rgba(252,209,22,.08);border:1px solid rgba(252,209,22,.25);color:#FCD116}
+
+/* ── LAYOUT 2 COLONNES ── */
+.grid-import{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start}
+
+/* ── FORMULAIRE ── */
+.form-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.form-card-header{padding:20px 24px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px}
+.form-card-header .icon{font-size:20px}
+.form-card-header h2{font-size:16px;font-weight:700}
+.form-card-header p{font-size:13px;color:var(--text-dim);margin-top:2px}
+.form-body{padding:24px}
+
+.field-group{margin-bottom:20px}
+.field-group label{display:block;font-size:11px;font-weight:600;letter-spacing:1px;
+  text-transform:uppercase;color:var(--text-dim);margin-bottom:7px}
+.field-group .help{font-size:11px;color:var(--text-dim);margin-top:5px}
+.field-group .error{font-size:12px;color:var(--red);margin-top:5px}
+
+.form-input,.form-select{
+  width:100%;background:var(--gris-m);border:1px solid var(--border);
+  border-radius:10px;padding:11px 14px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:14px;outline:none;
+  transition:border-color .2s}
+.form-input:focus,.form-select:focus{border-color:var(--vert)}
+.form-select option{background:var(--gris-c)}
+
+/* ── DROPZONE ── */
+.dropzone{
+  border:2px dashed var(--border);border-radius:12px;padding:32px 20px;
+  text-align:center;cursor:pointer;transition:all .2s;
+  background:rgba(255,255,255,.02);position:relative}
+.dropzone:hover,.dropzone.drag-over{
+  border-color:var(--vert);background:rgba(0,154,68,.05)}
+.dropzone input[type=file]{
+  position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.dz-icon{font-size:36px;margin-bottom:10px;display:block}
+.dz-title{font-size:15px;font-weight:600;margin-bottom:4px}
+.dz-hint{font-size:12px;color:var(--text-dim)}
+.dz-selected{
+  display:none;margin-top:12px;padding:10px 14px;border-radius:8px;
+  background:rgba(0,154,68,.12);border:1px solid rgba(0,154,68,.25);
+  color:var(--vert);font-size:13px;font-weight:500;text-align:left}
+.dz-selected.visible{display:flex;align-items:center;gap:8px}
+
+/* ── RÈGLES ── */
+.rules-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px}
+.rules-card h3{font-size:14px;font-weight:700;margin-bottom:16px;
+  display:flex;align-items:center;gap:8px}
+.rule{display:flex;gap:10px;margin-bottom:12px;font-size:13px;color:var(--text-dim)}
+.rule:last-child{margin-bottom:0}
+.rule .dot{width:6px;height:6px;border-radius:50%;background:var(--vert);
+  flex-shrink:0;margin-top:5px}
+.rule strong{color:var(--text)}
+
+/* ── IMPORTS EXISTANTS ── */
+.imports-card{background:var(--card);border:1px solid var(--border);
+  border-radius:16px;margin-top:24px;overflow:hidden}
+.imports-header{padding:16px 20px;border-bottom:1px solid var(--border);
+  font-size:14px;font-weight:600}
+.import-row{display:flex;align-items:center;padding:12px 20px;
+  border-bottom:1px solid var(--border);gap:12px;font-size:13px}
+.import-row:last-child{border-bottom:none}
+.import-row:hover{background:rgba(255,255,255,.02)}
+.import-badge{padding:2px 8px;border-radius:5px;font-size:11px;font-weight:700;
+  background:rgba(0,63,135,.25);color:#6EB0FF;white-space:nowrap}
+.import-row .date{font-size:11px;color:var(--text-dim);margin-left:auto;white-space:nowrap}
+.import-row a{color:var(--text-dim);text-decoration:none;font-size:12px}
+.import-row a:hover{color:var(--vert)}
+
+/* ── DOUBLON ALERTE ── */
+.doublon-card{
+  background:rgba(231,76,60,.07);border:1px solid rgba(231,76,60,.25);
+  border-radius:12px;padding:16px 20px;margin-bottom:20px}
+.doublon-card h4{font-size:14px;font-weight:700;color:var(--red);margin-bottom:6px}
+.doublon-card p{font-size:13px;color:var(--text-dim)}
+.doublon-card a{color:var(--red);text-decoration:underline}
+
+/* ── BOUTON SUBMIT ── */
+.btn-submit{
+  width:100%;padding:13px;border-radius:10px;border:none;
+  background:var(--vert);color:#fff;font-family:'DM Sans',sans-serif;
+  font-size:15px;font-weight:700;cursor:pointer;
+  transition:opacity .2s;margin-top:8px;
+  display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-submit:hover{opacity:.88}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .main{margin-left:0;padding:20px}
+  .grid-import{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="univ-tag">Université Numérique</div>
+    <h1>du Gabon</h1>
+    <div class="flag-bar">
+      <span style="background:#009A44"></span>
+      <span style="background:#FCD116"></span>
+      <span style="background:#003F87"></span>
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Navigation</div>
+    <a href="{% url 'student_data_app:index' %}" class="nav-link">
+      <span class="icon">👥</span> Étudiants
+    </a>
+    <a href="{% url 'student_data_app:import_csv' %}" class="nav-link active">
+      <span class="icon">📤</span> Importer CSV
+    </a>
+    <a href="{% url 'student_data_app:statistiques' %}" class="nav-link">
+      <span class="icon">📊</span> Statistiques
+    </a>
+  </div>
+  <div class="sidebar-footer">© {% now "Y" %} Université Numérique du Gabon</div>
+</aside>
+
+<main class="main">
+  <div class="breadcrumb">Accueil › Importer des résultats</div>
+  <h2 class="page-title">Importer des résultats</h2>
+  <p class="page-sub">Téléversez un fichier CSV de résultats académiques — le nettoyage et l'analyse sont automatiques.</p>
+
+  {% for message in messages %}
+  <div class="msg msg-{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% else %}warning{% endif %}">
+    <span>{% if message.tags == 'error' %}⛔{% elif message.tags == 'success' %}✅{% else %}⚠️{% endif %}</span>
+    <span>{{ message }}</span>
+  </div>
+  {% endfor %}
+
+  {% if import_existant %}
+  <div class="doublon-card">
+    <h4>⛔ Import déjà existant</h4>
+    <p>
+      « <strong>{{ import_existant }}</strong> » a été importé le
+      {{ import_existant.date_import|date:"d/m/Y à H:i" }}
+      ({{ import_existant.nb_etudiants }} étudiants).
+      <br>Pour le remplacer, 
+      <a href="{% url 'student_data_app:supprimer_import' import_existant.pk %}">supprimez d'abord cet import</a>.
+    </p>
+  </div>
+  {% endif %}
+
+  <div class="grid-import">
+
+    <!-- ── FORMULAIRE ── -->
+    <div>
+      <div class="form-card">
+        <div class="form-card-header">
+          <span class="icon">📋</span>
+          <div>
+            <h2>Paramètres de l'import</h2>
+            <p>Sélectionnez le fichier et renseignez les métadonnées</p>
+          </div>
+        </div>
+        <div class="form-body">
+          <form method="post" enctype="multipart/form-data" id="import-form">
+            {% csrf_token %}
+
+            <!-- Dropzone fichier CSV -->
+            <div class="field-group">
+              <label>Fichier CSV</label>
+              <div class="dropzone" id="dropzone">
+                <input type="file" name="fichier_csv" accept=".csv" id="file-input">
+                <span class="dz-icon">📁</span>
+                <div class="dz-title">Glissez votre fichier ici</div>
+                <div class="dz-hint">ou cliquez pour sélectionner · .csv uniquement · max 5 Mo</div>
+              </div>
+              <div class="dz-selected" id="dz-selected">
+                <span>📄</span><span id="dz-filename"></span>
+              </div>
+              {% if form.fichier_csv.errors %}
+              <div class="error">{{ form.fichier_csv.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Filière -->
+            <div class="field-group">
+              <label>Filière</label>
+              <select name="filiere" class="form-select">
+                {% for code, label in form.fields.filiere.choices %}
+                <option value="{{ code }}" {% if form.filiere.value == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              {% if form.filiere.errors %}<div class="error">{{ form.filiere.errors|join:", " }}</div>{% endif %}
+            </div>
+
+            <!-- Niveau -->
+            <div class="field-group">
+              <label>Niveau</label>
+              <select name="niveau" class="form-select">
+                {% for val, label in form.fields.niveau.choices %}
+                <option value="{{ val }}" {% if form.niveau.value == val|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              <div class="help">Le niveau détermine le préfixe du matricule (L1/L2/L3/M1/M2).</div>
+            </div>
+
+            <!-- Année académique -->
+            <div class="field-group">
+              <label>Année académique</label>
+              <input type="text" name="annee_academique" class="form-input"
+                     value="{{ form.annee_academique.value|default:'2024-2025' }}"
+                     placeholder="2024-2025">
+              <div class="help">{{ form.fields.annee_academique.help_text }}</div>
+              {% if form.annee_academique.errors %}<div class="error">{{ form.annee_academique.errors|join:", " }}</div>{% endif %}
+            </div>
+
+            <button type="submit" class="btn-submit" id="submit-btn">
+              <span>📤</span> Importer et analyser
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── COLONNE DROITE ── -->
+    <div>
+      <div class="rules-card">
+        <h3>📐 Règles d'import</h3>
+        <div class="rule"><span class="dot"></span>
+          <span>Le fichier doit être au format <strong>CSV (;)</strong>, encodage Latin-1 ou UTF-8.</span>
+        </div>
+        <div class="rule"><span class="dot"></span>
+          <span>La ligne 1 est l'<strong>en-tête</strong> avec les noms de matières.</span>
+        </div>
+        <div class="rule"><span class="dot"></span>
+          <span>Les colonnes <strong>Moy UE</strong> et <strong>Nbre Crédits</strong> doivent suivre chaque groupe de matières.</span>
+        </div>
+        <div class="rule"><span class="dot"></span>
+          <span>La colonne <strong>Moy Semestre X</strong> (X = numéro) doit être présente.</span>
+        </div>
+        <div class="rule"><span class="dot"></span>
+          <span>Les colonnes <strong>DECISION</strong>, <strong>Spécialité</strong> et <strong>Année académique</strong> doivent terminer le fichier.</span>
+        </div>
+        <div class="rule"><span class="dot"></span>
+          <span>Un import par <strong>combinaison unique</strong> filière + niveau + semestre + année. Pour réimporter, supprimez d'abord l'existant.</span>
+        </div>
+      </div>
+
+      <!-- Matricule preview -->
+      <div class="rules-card" style="margin-top:16px;background:rgba(0,63,135,.1);border-color:rgba(0,63,135,.3)">
+        <h3>🔢 Format des matricules</h3>
+        <div style="font-family:monospace;font-size:13px;color:#6EB0FF;letter-spacing:.5px;
+                    background:rgba(0,0,0,.3);padding:10px 14px;border-radius:8px;margin-bottom:10px">
+          UNG-{FIL}-{NIV}-S{SEM}-{AAAA}-{NNN}
+        </div>
+        <div class="rule"><span class="dot"></span>
+          <span>Ex. L3 DAW S5 2024-2025 : <strong style="color:#6EB0FF">UNG-DAW-L3-S5-2024-001</strong></span>
+        </div>
+        <div class="rule"><span class="dot"></span>
+          <span>Ex. M1 SIS S7 2025-2026 : <strong style="color:#6EB0FF">UNG-SIS-M1-S7-2025-001</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Imports récents -->
+  {% if imports_recents %}
+  <div class="imports-card">
+    <div class="imports-header">📦 Imports récents</div>
+    {% for imp in imports_recents %}
+    <div class="import-row">
+      <span class="import-badge">{{ imp.get_filiere_display|truncatechars:22 }}</span>
+      <span style="color:var(--jaune);font-size:12px;font-weight:600">
+        {{ imp.niveau_label }} S{{ imp.semestre }}
+      </span>
+      <span style="font-size:13px">{{ imp.annee_academique }}</span>
+      <span style="font-size:12px;color:var(--text-dim)">{{ imp.nb_etudiants }} étu.</span>
+      <span class="date">{{ imp.date_import|date:"d/m/Y H:i" }}</span>
+      <a href="{% url 'student_data_app:resultats_import' imp.pk %}">Voir →</a>
+      <a href="{% url 'student_data_app:supprimer_import' imp.pk %}"
+         style="color:var(--red);margin-left:4px" title="Supprimer">🗑</a>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</main>
+
+<script>
+// ── Dropzone drag & drop ──
+const dz       = document.getElementById('dropzone');
+const fileInput= document.getElementById('file-input');
+const dzSel    = document.getElementById('dz-selected');
+const dzFname  = document.getElementById('dz-filename');
+
+function showFile(name){
+  dzFname.textContent = name;
+  dzSel.classList.add('visible');
+  dz.style.borderColor = 'var(--vert)';
+}
+
+fileInput.addEventListener('change', e => {
+  if(e.target.files[0]) showFile(e.target.files[0].name);
+});
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+dz.addEventListener('dragleave', ()=> dz.classList.remove('drag-over'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if(file){
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    fileInput.files = dt.files;
+    showFile(file.name);
+  }
+});
+
+// ── Loading spinner on submit ──
+document.getElementById('import-form').addEventListener('submit', function(){
+  const btn = document.getElementById('submit-btn');
+  btn.innerHTML = '<span>⏳</span> Traitement en cours…';
+  btn.disabled  = true;
+});
+</script>
+</body>
+</html>
